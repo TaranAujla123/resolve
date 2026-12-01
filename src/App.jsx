@@ -588,8 +588,8 @@ function WorkingWithLendersRoutePage() {
   return (
     <>
       <Seo
-        title="Working With Lenders · Owner-Led Sales Before Enforcement · Resolve"
-        description="How Resolve works alongside lenders and their counsel when a home is sold by its owners during enforcement. The lender keeps every right; the owners cooperate; every offer is sent the day it arrives."
+        title="Working With Lenders · Before and After Possession · Resolve"
+        description="How Resolve works with lenders and their counsel on mortgage enforcement files. Before possession: a sale by the owners, with the lender informed and every offer sent the day it arrives. After possession: power of sale listings, with possession day, upkeep and closing coordinated."
         canonical={`${SITE_URL}/working-with-lenders/`}
         jsonLd={[...SITE_JSONLD, faqPageLd('working-with-lenders')]}
       />

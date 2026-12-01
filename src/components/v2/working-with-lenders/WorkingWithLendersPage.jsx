@@ -12,6 +12,9 @@ import {
   KeyRound,
   Phone,
   Handshake,
+  Wrench,
+  Megaphone,
+  ArrowDown,
 } from 'lucide-react'
 import { Input, Textarea, Select, Label } from '@/components/ui/Field'
 import { genEventId, trackLead, sendLeadToCapi } from '@/lib/metaPixel'
@@ -32,6 +35,13 @@ import { ClosingCta } from '../home/ClosingCta'
  * the visually emphasized one. 13 Nov (Taran): listing band with one form
  * for owners AND lenders; he lists for lenders after possession, never
  * on a property where he acts for the owners.
+ *
+ * 1 Dec 2026 (Taran, after Ontario Mortgage Capital asked about four
+ * Brampton power of sale files): page split in two. Part one, before
+ * possession (the owner-led sale, unchanged). Part two, possession and
+ * after: listing for the lender under its power of sale, with possession
+ * day, preparation and upkeep coordinated. No commission figures on the
+ * public page; terms go out on request (the one-page outline).
  */
 
 const KEEPS = [
@@ -141,6 +151,72 @@ const COMMITMENTS = [
   },
 ]
 
+// Part two: possession and after. Wording follows the lender one-pager
+// (SOPs/templates/Lenders, 30 Nov 2026), without the fee terms.
+const AFTER_STEPS = [
+  {
+    Icon: KeyRound,
+    title: 'Possession day',
+    body:
+      'I coordinate with your counsel and the sheriff on the day, and have the locks changed. Belongings left in the home are dealt with on your counsel’s written instructions.',
+  },
+  {
+    Icon: Wrench,
+    title: 'Preparation and upkeep',
+    body:
+      'Junk removal, cleaning and regular upkeep, so the home shows well at every viewing and stays secured until closing. Light staging where the condition warrants it.',
+  },
+  {
+    Icon: Scale,
+    title: 'Price',
+    body:
+      'A recommended price for each property, starting with an appraisal if one has not already been done, and tested against recent comparable sales.',
+  },
+  {
+    Icon: Megaphone,
+    title: 'The listing',
+    body:
+      'Listed on MLS through HomeLife G1 Realty Inc., Brokerage, with professional photos and direct outreach to buyer agents active in the area.',
+  },
+  {
+    Icon: Send,
+    title: 'Offers',
+    body:
+      'Each offer is taken on your power of sale schedule and sent to you with a one-page summary: the price against the comparables, the deposit, the conditions and the closing date.',
+  },
+  {
+    Icon: Handshake,
+    title: 'Closing',
+    body:
+      'I work with your counsel through to closing. Where you hold a second mortgage, I also coordinate with any prior mortgagees and their counsel.',
+  },
+]
+
+const AFTER_TERMS = [
+  ['Coordination', 'Part of the listing, from the signed listing agreement to closing. No separate fee.'],
+  [
+    'Third-party work',
+    'Depends on each property’s condition. Each job is quoted to you and approved before it starts, and the vendor invoices you directly.',
+  ],
+  ['The aim', 'The highest price the market will pay, with your costs kept low.'],
+]
+
+function PartHeader({ id, part, label, title, accent, children }) {
+  return (
+    <div id={id} className="max-w-3xl scroll-mt-24">
+      <p className="flex items-center gap-3 font-sans text-[12.5px] sm:text-[13px] font-semibold uppercase tracking-[0.18em] text-navy-mute">
+        <span className="whitespace-nowrap">{part}</span>
+        <span className="h-px w-6 shrink-0 bg-bronze/70" aria-hidden="true" />
+        <span className="whitespace-nowrap text-bronze">{label}</span>
+      </p>
+      <h2 className="mt-5 font-display font-medium text-navy text-display-lg">
+        {title} <span className="italic text-bronze">{accent}</span>
+      </h2>
+      <div className="mt-6 space-y-4 text-[17px] leading-[1.62] text-navy-soft max-w-2xl">{children}</div>
+    </div>
+  )
+}
+
 function TwoPaths() {
   return (
     <section data-surface="cream" className="bg-cream section-y">
@@ -148,13 +224,17 @@ function TwoPaths() {
         <div className="max-w-3xl">
           <Eyebrow>Two Paths, Side by Side</Eyebrow>
           <h2 className="mt-5 font-display font-medium text-navy text-display-lg">
-            Before possession,{' '}
-            <span className="italic text-bronze">or after it.</span>
+            The owners’ sale,{' '}
+            <span className="italic text-bronze">or the lender’s own.</span>
           </h2>
           <p className="mt-5 text-[16.5px] leading-relaxed text-navy-soft max-w-2xl">
             Neither path is right for every file. The point is that the lender
             gets to compare a real offer against its own alternative before it
-            decides.
+            decides. Where the lender’s own sale is the path,{' '}
+            <a href="#after" className="text-navy underline decoration-bronze/60 underline-offset-4 hover:text-bronze">
+              part two
+            </a>{' '}
+            is how I handle it.
           </p>
         </div>
 
@@ -223,8 +303,9 @@ function TwoPaths() {
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xkoezqwa'
 
 const ROLES = [
+  'Lender or mortgage administrator',
+  'Lender’s counsel',
   'Owner',
-  'Lender or lender’s counsel',
   'Family member or advisor of the owner',
   'Other',
 ]
@@ -288,14 +369,13 @@ function ListWithUs() {
           </h2>
           <div className="mt-6 space-y-4 text-[16.5px] leading-[1.65] text-stone-soft max-w-md">
             <p>
-              Owners can list with me before possession. Lenders can list with
-              me after possession, under their power of sale. I never act for
-              both on the same property.
+              Lenders can list with me once they have possession, under their
+              power of sale. Owners can list with me before possession. I never
+              act for both on the same property.
             </p>
             <p>
-              The work is the same either way: an independent appraisal, a price
-              set from fair market value, an ordinary MLS listing, and every
-              offer reported the day it arrives.
+              For a lender with several files, send the addresses and where each
+              one stands, and we can go through them on a call.
             </p>
           </div>
           <a
@@ -355,7 +435,7 @@ function ListWithUs() {
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="wwl-notes">Anything else (optional)</Label>
-              <Textarea id="wwl-notes" name="message" rows={3} placeholder="Stage of enforcement, who lives there, timing. Plain language is fine." />
+              <Textarea id="wwl-notes" name="message" rows={3} placeholder="Stage of enforcement, possession, other properties, timing. Plain language is fine." />
             </div>
           </div>
           <p className="mt-4 text-[14px] text-navy-mute flex items-center gap-1.5">
@@ -385,19 +465,50 @@ export function WorkingWithLendersPage() {
       >
         <HeroBackdrop />
         <div className="relative container max-w-4xl pt-28 pb-16 sm:pt-40 sm:pb-20">
-          <Eyebrow>For lenders, their counsel, and the owners they lend to</Eyebrow>
+          <Eyebrow>For lenders, mortgage administrators and their counsel</Eyebrow>
           <h1 className="mt-5 font-sans font-semibold text-stone leading-[1.1] tracking-[-0.01em] text-[clamp(2.2rem,4.8vw,3.5rem)]">
-            A sale by the owners,
+            Mortgage enforcement files,
             <br />
-            <span className="font-emph italic font-normal text-bronze">with the lender in the picture.</span>
+            <span className="font-emph italic font-normal text-bronze">before possession and after it.</span>
           </h1>
-          <p className="mt-6 max-w-xl text-[17px] leading-[1.62] text-stone-soft">
-            When a mortgage is in default, the owners can still sell. I act for
-            them, and I keep the lender and its lawyers informed from the start,
-            so a fair offer can reach the lender while the home is still lived
-            in, cared for and easy to show. Every owner I act for agrees, as a
-            condition of my listing, to cooperate fully with the sale.
+          <p className="mt-6 max-w-2xl text-[17px] leading-[1.62] text-stone-soft">
+            I work with lenders at two points on a file. Before possession, the
+            owners can sell their own home, with you and your counsel informed
+            from the start. Once you have possession, I list and sell the
+            property for you under your power of sale and coordinate what it
+            needs to closing. I never act for both on the same property.
           </p>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {[
+              {
+                href: '#before',
+                label: 'Part one · Before possession',
+                title: 'The owners sell, with you informed',
+                body: 'I act for the owners. You keep every right, see every offer the day it arrives, and decide on real numbers.',
+              },
+              {
+                href: '#after',
+                label: 'Part two · Possession and after',
+                title: 'I sell it for you, under your power of sale',
+                body: 'From possession day to closing: the locks, the upkeep, the listing, every offer and the closing, with one point of contact.',
+              },
+            ].map((c) => (
+              <a
+                key={c.href}
+                href={c.href}
+                className="group flex flex-col rounded-[16px] border border-stone/20 bg-stone/[0.06] p-6 transition-colors hover:border-bronze/70 hover:bg-stone/[0.1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
+              >
+                <span className="text-[12.5px] font-semibold uppercase tracking-[0.16em] text-bronze">{c.label}</span>
+                <span className="mt-3 font-display text-[1.35rem] leading-snug text-stone">{c.title}</span>
+                <span className="mt-2 text-[16px] leading-relaxed text-stone-soft">{c.body}</span>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-stone group-hover:text-bronze">
+                  Read this part <ArrowDown className="h-4 w-4" />
+                </span>
+              </a>
+            ))}
+          </div>
+
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#list"
@@ -415,17 +526,34 @@ export function WorkingWithLendersPage() {
         </div>
       </section>
 
-      {/* What the lender keeps */}
+      {/* PART ONE: before possession */}
       <section data-surface="stone" className="bg-stone section-y">
         <div className="container">
-          <div className="max-w-3xl">
+          <PartHeader
+            id="before"
+            part="Part one"
+            label="Before possession"
+            title="A sale by the owners,"
+            accent="with the lender in the picture."
+          >
+            <p>
+              When a mortgage is in default, the owners can still sell. I act
+              for them, and I keep the lender and its lawyers informed from the
+              start, so a fair offer can reach the lender while the home is
+              still lived in, cared for and easy to show. Every owner I act for
+              agrees, as a condition of my listing, to cooperate fully with the
+              sale.
+            </p>
+          </PartHeader>
+
+          <div className="mt-16 max-w-3xl">
             <Eyebrow>What the Lender Keeps</Eyebrow>
-            <h2 className="mt-5 font-display font-medium text-navy text-display-lg">
+            <h3 className="mt-4 font-display font-medium text-navy text-display-md">
               Every right,{' '}
               <span className="italic text-bronze">and the full picture.</span>
-            </h2>
+            </h3>
           </div>
-          <ul className="mt-12 grid gap-x-10 gap-y-10 grid-cols-1 md:grid-cols-3">
+          <ul className="mt-10 grid gap-x-10 gap-y-10 grid-cols-1 md:grid-cols-3">
             {KEEPS.map(({ Icon, title, body }) => (
               <li key={title} className="flex flex-col">
                 <span
@@ -434,9 +562,9 @@ export function WorkingWithLendersPage() {
                 >
                   <Icon className="h-5 w-5" strokeWidth={1.5} />
                 </span>
-                <h3 className="mt-5 font-display font-medium text-navy text-[1.35rem] leading-snug">
+                <h4 className="mt-5 font-display font-medium text-navy text-[1.35rem] leading-snug">
                   {title}
-                </h3>
+                </h4>
                 <p className="mt-3 text-[16.5px] leading-relaxed text-navy-soft max-w-[40ch]">
                   {body}
                 </p>
@@ -480,6 +608,82 @@ export function WorkingWithLendersPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* PART TWO: possession and after */}
+      <section data-surface="cream" className="bg-cream section-y border-t border-divider">
+        <div className="container">
+          <PartHeader
+            id="after"
+            part="Part two"
+            label="Possession and after"
+            title="Your power of sale,"
+            accent="from possession day to closing."
+          >
+            <p>
+              Once you have possession, or are about to take it, I list and sell
+              the property for you and coordinate what it needs along the way.
+              You and your counsel deal with one person from the signed listing
+              agreement to the handover of the keys.
+            </p>
+          </PartHeader>
+
+          <ol className="mt-12 grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+            {AFTER_STEPS.map(({ Icon, title, body }, i) => (
+              <li key={title} className="flex flex-col rounded-[14px] border border-divider bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-bronze/55 text-bronze" aria-hidden="true">
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
+                  </span>
+                  <span className="font-sans text-[13px] font-semibold tabular-nums tracking-[0.14em] text-navy-mute">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <h3 className="mt-4 font-display font-medium text-navy text-[1.2rem] leading-snug">{title}</h3>
+                <p className="mt-2 text-[16px] leading-relaxed text-navy-soft">{body}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+            <div className="rounded-[18px] bg-navy text-stone p-7 sm:p-9 ring-1 ring-bronze/50">
+              <Eyebrow>Costs</Eyebrow>
+              <dl className="mt-5 divide-y divide-stone/15">
+                {AFTER_TERMS.map(([label, text]) => (
+                  <div key={label} className="py-4 grid gap-1 sm:grid-cols-[150px_1fr] sm:gap-5">
+                    <dt className="text-[13px] font-semibold uppercase tracking-[0.14em] text-bronze">{label}</dt>
+                    <dd className="text-[16.5px] leading-relaxed text-stone">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-[15px] leading-relaxed text-stone-soft">
+                The commission is paid from the sale proceeds on closing. Full
+                terms on request.
+              </p>
+            </div>
+            <div className="rounded-[18px] border border-divider bg-white p-7 sm:p-9">
+              <Eyebrow>Why Work With Me</Eyebrow>
+              <ul className="mt-5 space-y-4 text-[16.5px] leading-relaxed text-navy-soft">
+                <li className="grid grid-cols-[22px_1fr] gap-3">
+                  <Check className="mt-1 h-4 w-4 text-bronze" strokeWidth={2.4} />
+                  <span>My practice is the sale of homes under lender enforcement, so I know what your counsel needs at each step.</span>
+                </li>
+                <li className="grid grid-cols-[22px_1fr] gap-3">
+                  <Check className="mt-1 h-4 w-4 text-bronze" strokeWidth={2.4} />
+                  <span>Where a file involves several lenders or other parties, I work with each of them and their counsel.</span>
+                </li>
+                <li className="grid grid-cols-[22px_1fr] gap-3">
+                  <Check className="mt-1 h-4 w-4 text-bronze" strokeWidth={2.4} />
+                  <span>Before this, close to a decade in real estate law, from the writ to the closing.</span>
+                </li>
+                <li className="grid grid-cols-[22px_1fr] gap-3">
+                  <Check className="mt-1 h-4 w-4 text-bronze" strokeWidth={2.4} />
+                  <span>Based in Brampton, where my brokerage is, and working across the GTA, Durham, Hamilton, Kitchener and Waterloo.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 

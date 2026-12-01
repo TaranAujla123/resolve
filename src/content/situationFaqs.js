@@ -181,6 +181,18 @@ export const SITUATION_FAQS = {
       q: 'Does Resolve also list properties for lenders?',
       a: 'Yes. Owners can list with Taran Aujla before possession, and lenders can list with him after possession, under their power of sale. He never acts for both on the same property.',
     },
+    {
+      q: 'After possession, who pays for the locksmith, junk removal and upkeep?',
+      a: 'The lender, and only for work it approves. Coordinating the work is part of the listing, with no separate fee. What each property needs depends on its condition: each job is quoted to the lender and approved before it starts, and the vendor invoices the lender directly.',
+    },
+    {
+      q: 'What happens to belongings left in the home?',
+      a: 'They are dealt with on the lender’s counsel’s written instructions.',
+    },
+    {
+      q: 'Can you act where the lender holds a second mortgage?',
+      a: 'Yes. Where the lender is in second position, Taran also coordinates with any prior mortgagees and their counsel through to closing.',
+    },
   ],
 
   'coordinated-sale': [
