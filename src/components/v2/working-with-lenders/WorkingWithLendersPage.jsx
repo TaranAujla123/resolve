@@ -15,6 +15,7 @@ import {
   Wrench,
   Megaphone,
   ArrowDown,
+  FolderCheck,
 } from 'lucide-react'
 import { Input, Textarea, Select, Label } from '@/components/ui/Field'
 import { genEventId, trackLead, sendLeadToCapi } from '@/lib/metaPixel'
@@ -138,6 +139,12 @@ const COMMITMENTS = [
     Icon: Gavel,
     title: 'Your decision, on your timeline',
     body: 'You consent, or you don’t. I don’t ask you to set aside your process.',
+  },
+  {
+    Icon: FolderCheck,
+    title: 'A complete package for your counsel',
+    body:
+      'When an offer is accepted, your counsel receives everything needed to review the sale, together in one package, so the review can be thorough and still move quickly.',
   },
   {
     Icon: Lock,
