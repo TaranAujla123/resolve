@@ -25,6 +25,9 @@ export function installLeadBeacon() {
     try {
       var f = e.target;
       if (!f || f.tagName !== 'FORM') return;
+      /* Landlord forms stay out of Make until it has its own route: the seller
+         auto-text must never reach a landlord (14 Dec 2026). */
+      if (f.hasAttribute('data-no-beacon')) return;
       var d = {};
       new FormData(f).forEach(function (v, k) { if (k.charAt(0) !== '_') d[k] = v; });
       d.name = d.name || ((d.first || '') + ' ' + (d.last || '')).trim();

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { HeroBackdrop } from '@/components/brand/HeroBackdrop'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
   Phone,
@@ -11,84 +11,77 @@ import {
   Lock,
   KeyRound,
   Receipt,
-  Wrench,
   Building2,
-  CalendarCheck,
-  PhoneCall,
   ClipboardCheck,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { Input, Textarea, Select, Label } from '@/components/ui/Field'
+import { Input, Select, Label } from '@/components/ui/Field'
 import { genEventId, trackLead, sendLeadToCapi } from '@/lib/metaPixel'
 
 /**
- * /property-management — full-service property management for
- * landlords and investors, with a separate section for lenders and
- * their counsel (properties in enforcement).
- *
- * Front end = plain marketing copy (Taran, 26 Oct 2026): clear service
- * names, the way property managers describe themselves; no clever
- * lines, no compliance text. The structure behind it (leasing through
- * HomeLife G1; management company under licence of the RESOLVE mark)
- * lives in the Property Management Agreement and the Terms. The lender
- * offer is its own section and does not mix with the investor pitch.
+ * /property-management: LEASING for Ontario landlords (refocused 14 Dec 2026,
+ * Taran). Taran lists the unit through HomeLife G1 and acts for the landlord;
+ * fee one month's rent. Management services removed from the landlord pitch.
+ * Lead magnet: The Ontario Landlord's Lease-Up File
+ * (/downloads/resolve-ontario-landlord-lease-up-file.pdf; facts sourced in
+ * RESOLVE MANAGEMENT/06 LEASING). The lender section is unchanged and stays
+ * separate from the landlord pitch.
  */
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xkoezqwa'
 
 const services = [
   {
-    icon: KeyRound,
-    title: 'Tenant placement',
-    body: 'Marketing, showings and full screening: credit, income, employment and references. A signed Ontario Standard Lease.',
+    icon: Receipt,
+    title: 'Rent priced from leased units',
+    body: 'I price your unit from what similar units actually leased for nearby, not from asking rents, so it rents quickly without leaving money on the table.',
   },
   {
-    icon: CalendarCheck,
-    title: 'Rent collection',
-    body: 'Collected on the first and followed up the day it is late. Deposited to your account by the 10th.',
-  },
-  {
-    icon: Wrench,
-    title: 'Maintenance and repairs',
-    body: 'Licensed trades at cost, with no markup. Your approval for anything over $500. Emergencies handled right away and reported the same day.',
+    icon: Building2,
+    title: 'Listed on MLS',
+    body: 'Photos, a clear description and an MLS listing that every agent with a tenant can see. Showings booked and confirmed by me.',
   },
   {
     icon: ClipboardCheck,
-    title: 'Inspections',
-    body: 'Move-in, move-out and twice-yearly inspections, with photos, so you always know the condition of your property.',
+    title: 'Every applicant screened',
+    body: 'Screened through PropTx Verify\u2122: the full credit report, ID checked against a selfie, employer and landlord references, and income from the applicant\u2019s own bank or payroll where they link it. All within the Human Rights Code. You see the report and approve the tenant.',
   },
   {
-    icon: Receipt,
-    title: 'Monthly owner statements',
-    body: 'Every dollar in and out, every month. A year-end summary for your accountant.',
-  },
-  {
-    icon: PhoneCall,
-    title: 'Tenant communication',
-    body: 'Your tenants call us, not you. Requests, complaints and notices handled properly and on time.',
+    icon: KeyRound,
+    title: 'The right lease, signed',
+    body: 'The Ontario Standard Form of Lease, the rent deposit collected the lawful way, and dated move-in photos for your records.',
   },
 ]
 
 const steps = [
-  'Call (365) 645-7332 or send the form. Tell us about the property.',
-  'A 15 minute call about the rent, the tenant and what you need handled.',
-  'We take it from there. A vacant unit is listed that week. A tenanted unit moves to us on the next first of the month.',
+  'Call (365) 645-7332 or send the form. Tell me about the unit and when it is free.',
+  'I pull the recent leased comparables and give you a rent range.',
+  'Listed that week. You approve the tenant before anything is signed.',
 ]
+
+const LEASE_UP_PDF = '/downloads/resolve-ontario-landlord-lease-up-file.pdf'
+
+function triggerDownload() {
+  const a = document.createElement('a')
+  a.href = LEASE_UP_PDF
+  a.download = ''
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+}
 
 export function PropertyManagement() {
   const [submitting, setSubmitting] = useState(false)
-  const navigate = useNavigate()
+  const [done, setDone] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
     const form = e.currentTarget
     const data = new FormData(form)
-
-    if (!data.get('phone') && !data.get('email')) {
-      toast.error('Please share a phone number or email so we can reach you.')
+    if (!data.get('email')) {
+      toast.error('Please add your email so the file can be sent to you.')
       return
     }
-
     setSubmitting(true)
     try {
       const res = await fetch(FORMSPREE_ENDPOINT, {
@@ -98,14 +91,15 @@ export function PropertyManagement() {
       })
       if (res.ok) {
         const eventId = genEventId()
-        trackLead({ content_category: 'Property management' }, eventId)
+        trackLead({ content_category: 'Landlord leasing guide' }, eventId)
         sendLeadToCapi({
           event_id: eventId,
           event_source_url: window.location.href,
           user_data: { phone: (data.get('phone') || '').toString(), email: (data.get('email') || '').toString() },
-          custom_data: { situation: 'Property management', source_page: '/property-management', form: 'property-management' },
+          custom_data: { situation: 'Landlord leasing', source_page: '/property-management', form: 'lease-up-file' },
         })
-        navigate('/thanks')
+        setDone(true)
+        triggerDownload()
       } else {
         toast.error('Something went wrong on our side. Please call (365) 645-7332 or try again shortly.')
       }
@@ -134,25 +128,25 @@ export function PropertyManagement() {
                 Resolve
               </Link>
               <span aria-hidden="true" className="text-stone/40">·</span>
-              <span className="text-stone-soft">Property Management</span>
+              <span className="text-stone-soft">For landlords</span>
             </p>
             <h1 className="mt-5 text-display-md sm:text-display-lg text-stone max-w-3xl font-sans font-semibold leading-[1.14]">
-              One team for the tenant, the rent and the{' '}
-              <span className="font-emph italic font-normal text-bronze">repairs.</span>
+              Lease your unit to the right tenant, on the right{' '}
+              <span className="font-emph italic font-normal text-bronze">lease.</span>
             </h1>
             <p className="mt-5 sm:mt-6 text-[16.5px] sm:text-[1.2rem] leading-relaxed text-stone-soft">
-              Stress-free property management for landlords and investors. We
-              find and screen your tenant, collect the rent, take care of
-              maintenance and send you a clear statement every month.
+              I list your rental on MLS, price it from what similar units
+              actually leased for, screen every applicant within Ontario&rsquo;s
+              rules, and get the Standard Form of Lease signed before the keys
+              change hands. I act for you, the landlord.
             </p>
             <p className="mt-4 text-[15.5px] leading-relaxed text-stone-soft">
-              Single homes, basement units, condos and small portfolios in
-              Brampton, Mississauga, Caledon and across the GTA, Durham,
-              Hamilton and Kitchener-Waterloo.
+              Houses, basement units, condos and multiplexes across the GTA,
+              Durham, Hamilton and Kitchener-Waterloo.
             </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-2 sm:gap-3">
-              <Button as="a" href="#management-form" size="lg" variant="contrast" className="group">
-                Get a Management Quote
+              <Button as="a" href="#lease-up-file" size="lg" variant="contrast" className="group">
+                Get the Lease-Up File
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Button>
               <Button as="a" href="tel:+13656457332" size="lg" variant="outline" className="text-stone border-stone/50 hover:bg-stone/10 hover:text-stone">
@@ -168,13 +162,13 @@ export function PropertyManagement() {
         <div className="container section-y">
           <div className="max-w-3xl space-y-14">
 
-            {/* Services */}
+            {/* What I handle */}
             <div>
               <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-accent-deep">
-                Our services
+                What I handle
               </p>
               <h2 className="mt-3 text-display-md text-ink font-display font-medium">
-                Full-service management, from tenant placement to monthly statements.
+                From the rent number to the signed lease.
               </h2>
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {services.map(({ icon: Icon, title, body }) => (
@@ -189,58 +183,34 @@ export function PropertyManagement() {
               </div>
             </div>
 
-            {/* Fees */}
+            {/* Why */}
             <div>
               <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-accent-deep">
-                Fees
+                Why landlords work with me
               </p>
               <h2 className="mt-3 text-display-md text-ink font-display font-medium">
-                Simple, transparent pricing.
-              </h2>
-              <div className="mt-6 rounded-2xl border border-surface-line bg-white p-6 sm:p-7 shadow-card">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.14em] font-semibold text-accent-deep">Tenant placement</p>
-                    <p className="mt-2 text-[1.35rem] font-semibold text-ink leading-tight">One month&rsquo;s rent</p>
-                    <p className="mt-2 text-[14.5px] text-ink-soft leading-relaxed">Paid when the lease is signed. Nothing if we do not place a tenant.</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.14em] font-semibold text-accent-deep">Monthly management</p>
-                    <p className="mt-2 text-[1.35rem] font-semibold text-ink leading-tight">A flat fee per unit</p>
-                    <p className="mt-2 text-[14.5px] text-ink-soft leading-relaxed">Quoted before you sign and deducted from the rent collected.</p>
-                  </div>
-                </div>
-                <ul className="mt-6 pt-5 border-t border-surface-line grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
-                  {[
-                    'No markup on repairs',
-                    'No management fee while the unit is vacant',
-                    'No lease renewal fee',
-                    'No cancellation fee, 30 days’ notice',
-                  ].map((line) => (
-                    <li key={line} className="flex gap-2.5 text-[15px] text-ink-soft leading-relaxed">
-                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 rounded-full bg-accent-deep flex-shrink-0" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* Buying or selling */}
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-accent-deep">
-                Buying or selling
-              </p>
-              <h2 className="mt-3 text-display-md text-ink font-display font-medium">
-                Growing your portfolio? Ready to sell one?
+                I screen the way an owner would.
               </h2>
               <p className="mt-4 text-[16px] text-ink-soft leading-relaxed">
-                The same team helps you buy your next investment property and,
-                when the time is right, sell one, tenanted or vacant.{' '}
-                <Link to="/for-investors/" className="font-semibold text-accent-deep hover:text-navy underline underline-offset-4">For investors</Link>
-                {' · '}
-                <Link to="/sellers/" className="font-semibold text-accent-deep hover:text-navy underline underline-offset-4">For sellers</Link>
+                I lease rental units for Ontario landlords through HomeLife G1
+                Realty Inc., Brokerage. I own and manage rental property myself,
+                including multiplexes, so I know what a bad tenancy costs and
+                what to check before one starts. Before real estate, I spent
+                close to a decade in real estate law.
               </p>
+            </div>
+
+            {/* Fee */}
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-accent-deep">
+                Fee
+              </p>
+              <div className="mt-4 rounded-2xl border border-surface-line bg-white p-6 sm:p-7 shadow-card">
+                <p className="text-[1.35rem] font-semibold text-ink leading-tight">One month&rsquo;s rent</p>
+                <p className="mt-2 text-[15px] text-ink-soft leading-relaxed">
+                  Paid when the lease is signed. Nothing if no lease is signed.
+                </p>
+              </div>
             </div>
 
             {/* How it starts */}
@@ -262,27 +232,62 @@ export function PropertyManagement() {
                 ))}
               </ol>
             </div>
+
+            {/* Buying or selling */}
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-accent-deep">
+                Buying or selling
+              </p>
+              <h2 className="mt-3 text-display-md text-ink font-display font-medium">
+                Growing your portfolio? Ready to sell one?
+              </h2>
+              <p className="mt-4 text-[16px] text-ink-soft leading-relaxed">
+                I also help landlords buy their next investment property and,
+                when the time is right, sell one, tenanted or vacant.{' '}
+                <Link to="/for-investors/" className="font-semibold text-accent-deep hover:text-navy underline underline-offset-4">For investors</Link>
+                {' · '}
+                <Link to="/sellers/" className="font-semibold text-accent-deep hover:text-navy underline underline-offset-4">For sellers</Link>
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Form */}
-      <section id="management-form">
+      {/* Lead magnet */}
+      <section id="lease-up-file">
         <div className="container section-y">
           <div className="max-w-3xl mx-auto">
             <div className="text-center mb-8">
               <p className="text-[11px] uppercase tracking-[0.16em] font-semibold text-accent-deep">
-                Get a quote
+                Free for Ontario landlords
               </p>
               <h2 className="mt-3 text-display-md text-ink font-display font-medium">
-                Tell us about your property.
+                The Ontario Landlord&rsquo;s Lease-Up File
               </h2>
               <p className="mt-4 text-[15.5px] text-ink-soft leading-relaxed max-w-xl mx-auto">
-                The address and a line or two is enough. We reply personally,
-                usually the same business day.
+                What to have in hand before you hand over the keys: pricing the
+                rent, screening within the rules, spotting altered documents and
+                false identities, the standard lease, deposits, the records to
+                keep, and the notices you will need later. Updated for the 2026
+                changes.
               </p>
             </div>
+            {done ? (
+              <div className="bg-white border border-surface-line rounded-2xl p-7 sm:p-10 shadow-card text-center">
+                <p className="text-[1.15rem] font-semibold text-ink">The file is downloading now.</p>
+                <p className="mt-3 text-[15px] text-ink-soft leading-relaxed">
+                  If it did not start, use the button below. If you have a unit
+                  coming free, call or text me at (365) 645-7332.
+                </p>
+                <div className="mt-6 flex justify-center">
+                  <Button as="a" href={LEASE_UP_PDF} download size="lg" variant="primary">
+                    Download the Lease-Up File
+                  </Button>
+                </div>
+              </div>
+            ) : (
             <motion.form
+              data-no-beacon="1"
               onSubmit={handleSubmit}
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -290,75 +295,46 @@ export function PropertyManagement() {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               className="bg-white border border-surface-line rounded-2xl p-7 sm:p-10 shadow-card"
             >
-              <input type="hidden" name="_subject" value="Resolve · Property management inquiry" />
+              <input type="hidden" name="_subject" value="Resolve · Landlord Lease-Up File request" />
               <input type="hidden" name="source_page" value="/property-management" />
-              <input type="hidden" name="inquiry_type" value="property-management" />
+              <input type="hidden" name="inquiry_type" value="landlord-leasing" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <Label htmlFor="pm-name" required>Your name</Label>
-                  <Input id="pm-name" name="name" autoComplete="name" required />
+                  <Label htmlFor="ll-name" required>Your name</Label>
+                  <Input id="ll-name" name="name" autoComplete="name" required />
                 </div>
                 <div>
-                  <Label htmlFor="pm-role" required>You are</Label>
-                  <Select id="pm-role" name="role" required defaultValue="">
-                    <option value="" disabled>Choose one</option>
-                    <option value="Owner, one property">An owner with one property</option>
-                    <option value="Owner, several properties">An owner with several properties</option>
-                    <option value="Lender or counsel">A lender, or counsel for a lender</option>
-                    <option value="Other">Something else</option>
-                  </Select>
+                  <Label htmlFor="ll-email" required>Email</Label>
+                  <Input id="ll-email" name="email" type="email" autoComplete="email" required />
                 </div>
                 <div>
-                  <Label htmlFor="pm-phone">Phone</Label>
-                  <Input id="pm-phone" name="phone" type="tel" autoComplete="tel" />
+                  <Label htmlFor="ll-phone">Phone</Label>
+                  <Input id="ll-phone" name="phone" type="tel" autoComplete="tel" />
                 </div>
                 <div>
-                  <Label htmlFor="pm-email">Email</Label>
-                  <Input id="pm-email" name="email" type="email" autoComplete="email" />
-                </div>
-                <div className="sm:col-span-2 -mt-2">
-                  <p className="text-[12.5px] text-ink-mute leading-relaxed">
-                    Phone or email, at least one, so we can reach you.
-                  </p>
-                </div>
-                <div className="sm:col-span-2">
-                  <Label htmlFor="pm-address" required>Property address or area</Label>
-                  <Input id="pm-address" name="address" autoComplete="street-address" placeholder="Street and city, or just the city" required />
-                </div>
-                <div>
-                  <Label htmlFor="pm-need" required>What you need</Label>
-                  <Select id="pm-need" name="service" required defaultValue="">
-                    <option value="" disabled>Choose one</option>
-                    <option value="Leasing only">Tenant placement only</option>
-                    <option value="Management only">Management of a tenanted unit</option>
-                    <option value="Leasing and management">Tenant placement and management</option>
-                    <option value="Enforcement property">A property in enforcement</option>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="pm-status">The unit today</Label>
-                  <Select id="pm-status" name="unit_status" defaultValue="">
+                  <Label htmlFor="ll-units">Units you own</Label>
+                  <Select id="ll-units" name="units" defaultValue="">
                     <option value="">Choose one</option>
-                    <option value="Vacant">Vacant</option>
-                    <option value="Tenanted, paying">Tenanted and paying</option>
-                    <option value="Tenanted, behind">Tenanted and behind on rent</option>
-                    <option value="Not sure">Not sure</option>
+                    <option value="1">1</option>
+                    <option value="2-4">2 to 4</option>
+                    <option value="5+">5 or more</option>
+                    <option value="None yet">None yet</option>
                   </Select>
                 </div>
                 <div className="sm:col-span-2">
-                  <Label htmlFor="pm-notes">Anything else</Label>
-                  <Textarea
-                    id="pm-notes"
-                    name="message"
-                    placeholder="Current rent, number of units, anything we should know. Optional."
-                    maxLength={2000}
-                  />
+                  <Label htmlFor="ll-vacancy">Is a unit coming free?</Label>
+                  <Select id="ll-vacancy" name="unit_coming_free" defaultValue="">
+                    <option value="">Choose one</option>
+                    <option value="Yes, now">Yes, it is vacant now</option>
+                    <option value="Within 60 days">Yes, within 60 days</option>
+                    <option value="Not yet">Not yet</option>
+                  </Select>
                 </div>
               </div>
 
               <p className="mt-5 text-[12.5px] text-ink-mute flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5" />
-                Used only to reply to you. Not shared with anyone outside the practice.
+                Used only to send you the file and reply to you. Not shared with anyone.
               </p>
 
               <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -368,13 +344,17 @@ export function PropertyManagement() {
                 <Button type="submit" variant="primary" size="lg" disabled={submitting} className="group">
                   {submitting ? 'Sending…' : (
                     <>
-                      Get My Quote
+                      Get the File
                       <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </>
                   )}
                 </Button>
               </div>
             </motion.form>
+            )}
+            <p className="mt-5 text-center text-[12.5px] text-ink-mute leading-relaxed">
+              General information, not legal advice.
+            </p>
           </div>
         </div>
       </section>

@@ -398,16 +398,16 @@ const PROPERTY_MANAGEMENT_JSONLD = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Property Management · Leasing and Management for Ontario Rental Owners',
+    name: 'Leasing for Ontario Landlords · Resolve',
     url: `${SITE_URL}/property-management/`,
     description:
-      'Leasing and property management for rental owners across the GTA, Durham, Hamilton and Kitchener-Waterloo. The unit is leased by a licensed salesperson through HomeLife G1 Realty Inc., Brokerage, and managed by a separate team: rent collection, repairs at cost, inspections, monthly statements. Also for lenders holding a property through enforcement.',
+      'Tenant placement for Ontario landlords across the GTA, Durham, Hamilton and Kitchener-Waterloo: rent priced from leased comparables, MLS listing, screening within the Human Rights Code and the Ontario Standard Form of Lease. Leased by a licensed salesperson through HomeLife G1 Realty Inc., Brokerage. Free guide: The Ontario Landlord\'s Lease-Up File.',
     isPartOf: { '@type': 'WebSite', name: 'Resolve', url: `${SITE_URL}/` },
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Resolve', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Property Management', item: `${SITE_URL}/property-management/` },
+        { '@type': 'ListItem', position: 2, name: 'Leasing for Landlords', item: `${SITE_URL}/property-management/` },
       ],
     },
   },
@@ -854,8 +854,8 @@ function PropertyManagementPage() {
   return (
     <>
       <Seo
-        title="Property Management · Leasing and Management · Resolve"
-        description="Leasing and property management for rental owners across the GTA, Durham, Hamilton and Kitchener-Waterloo. Leased by a licensed salesperson through HomeLife G1 Realty Inc., Brokerage. Managed by a separate team: rent collected, repairs at cost, monthly statements. Also for lenders holding a property through enforcement."
+        title="Leasing for Ontario Landlords · Free Lease-Up File · Resolve"
+        description="Lease your unit to the right tenant, on the right lease. Rent priced from leased comparables, MLS listing, screening within Ontario's rules and the Standard Form of Lease. Free guide for Ontario landlords, updated for the 2026 changes."
         canonical={`${SITE_URL}/property-management/`}
         jsonLd={PROPERTY_MANAGEMENT_JSONLD}
       />
