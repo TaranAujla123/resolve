@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/ui/Button'
 import { Input, Select, Label } from '@/components/ui/Field'
 import { genEventId, trackLead, sendLeadToCapi } from '@/lib/metaPixel'
+import { sendLandlordLead } from '@/lib/landlordBeacon'
 
 /**
  * /property-management: LEASING for Ontario landlords (refocused 14 Dec 2026,
@@ -83,6 +84,7 @@ export function PropertyManagement() {
       return
     }
     setSubmitting(true)
+    sendLandlordLead(form, '/property-management')
     try {
       const res = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',

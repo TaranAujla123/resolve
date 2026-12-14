@@ -344,6 +344,19 @@
         var ph=(form.phone&&form.phone.value||'').trim();
         var subj=form.querySelector('input[name="_subject"]');
         if(subj)subj.value='Landlord Lease-Up File: '+(pick?pick.value:'')+(ph?' · phone given':' · email only');
+        /* Landlord lead -> Make "Resolve Landlord Leads" (form-encoded). Same logic as
+           src/lib/landlordBeacon.js: change both. Fire-and-forget. */
+        try{
+          var LH='https://hook.us2.make.com/dob3chrlry6l5cazhfafb86yrfhkwl0l', lq=new URLSearchParams(location.search), lp=new URLSearchParams();
+          var fv=function(n){var el=form.querySelector('[name="'+n+'"]');return el?(el.value||'').trim():'';};
+          lp.append('first_name',fv('name')); lp.append('email',fv('email')); lp.append('phone',ph);
+          lp.append('unit_coming_free',pick?pick.value:''); lp.append('area',fv('area'));
+          lp.append('magnet','Landlord Lease-Up File'); lp.append('source_page','/landlord-guide');
+          ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(function(n){
+            var h=form.querySelector('input[name="'+n+'"]'); lp.append(n, lq.get(n)||(h&&h.value)||'');
+          });
+          if(navigator.sendBeacon) navigator.sendBeacon(LH,lp); else fetch(LH,{method:'POST',mode:'no-cors',body:lp}).catch(function(){});
+        }catch(x){}
         fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
         .then(function(r){
           if(r.ok){
