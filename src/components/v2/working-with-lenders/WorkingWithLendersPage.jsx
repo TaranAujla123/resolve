@@ -484,6 +484,10 @@ export function WorkingWithLendersPage() {
             from the start. Once you have possession, I list and sell the
             property for you under your power of sale and coordinate what it
             needs to closing. I never act for both on the same property.
+            Before this, I practised real estate law for close to a decade,
+            closing several hundred sale, purchase and mortgage files and acting
+            for lenders and borrowers on mortgage enforcement matters. I know
+            the process from both sides, and what each step requires.
           </p>
 
           <div className="mt-10 grid gap-4 md:grid-cols-2">
