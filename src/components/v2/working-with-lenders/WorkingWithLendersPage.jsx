@@ -480,10 +480,11 @@ export function WorkingWithLendersPage() {
           </h1>
           <p className="mt-6 max-w-2xl text-[17px] leading-[1.62] text-stone-soft">
             I work with lenders at two points on a file. Before possession, the
-            owners can sell their own home, with you and your counsel informed
-            from the start. Once you have possession, I list and sell the
-            property for you under your power of sale and coordinate what it
-            needs to closing. I never act for both on the same property.
+            owners sell their own home with you and your counsel informed.
+            After it, I sell the property for you under your power of sale. I
+            never act for both on the same property.
+          </p>
+          <p className="mt-4 max-w-2xl text-[17px] leading-[1.62] text-stone-soft">
             Before this, I practised real estate law for close to a decade,
             closing several hundred sale, purchase and mortgage files and acting
             for lenders and borrowers on mortgage enforcement matters. I know
